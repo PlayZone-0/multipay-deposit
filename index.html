@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>MultiPay Capital Bot Deposit Center</title>
+    <!-- Telegram WebApp SDK -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #F8FAFC;
+            --surface: #FFFFFF;
+            --primary: #2563EB;
+            --primary-hover: #1D4ED8;
+            --primary-light: #EFF6FF;
+            --success: #10B981;
+            --success-light: #ECFDF5;
+            --text-main: #0F172A;
+            --text-muted: #64748B;
+            --border: #E2E8F0;
+            --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+            --radius: 16px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px 16px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 440px;
+            background: var(--surface);
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-lg);
+            padding: 32px 24px;
+            position: relative;
+        }
+
+        .top-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--primary-light);
+            color: var(--primary);
+            font-size: 12px;
+            font-weight: 700;
+            padding: 6px 14px;
+            border-radius: 9999px;
+            margin-bottom: 20px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .top-badge .dot {
+            width: 8px;
+            height: 8px;
+            background: var(--primary);
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(0.8); }
+        }
+
+        .header h1 {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--text-main);
+            line-height: 1.3;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            font-size: 14px;
+            color: var(--text-muted);
+            line-height: 1.5;
+            margin-bottom: 24px;
+        }
+
+        .connect-card {
+            background: #FFFFFF;
+            border: 1.5px dashed #CBD5E1;
+            border-radius: 14px;
+            padding: 24px 18px;
+            text-align: center;
+            margin-bottom: 16px;
+        }
+
+        .connect-icon {
+            width: 56px;
+            height: 56px;
+            background: var(--primary-light);
+            color: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            margin: 0 auto 16px;
+        }
+
+        .connect-card h3 {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .connect-card p {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 18px;
+        }
+
+        .btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            padding: 15px 20px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s ease;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #FFFFFF;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+        }
+
+        .btn-telegram {
+            background: #0088cc;
+            color: #FFFFFF;
+            margin-top: 12px;
+        }
+
+        .btn-telegram:hover {
+            background: #0077b5;
+        }
+
+        .fallback-box {
+            display: none;
+            margin-top: 16px;
+            padding: 14px;
+            background: #FFFBEB;
+            border: 1px solid #FDE68A;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .fallback-box p {
+            font-size: 12px;
+            color: #92400E;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .code-display {
+            font-size: 18px;
+            font-weight: 800;
+            color: #1E293B;
+            letter-spacing: 2px;
+            background: #FFFFFF;
+            padding: 6px 12px;
+            border-radius: 8px;
+            display: inline-block;
+            margin-bottom: 10px;
+            border: 1px solid #E2E8F0;
+        }
+
+        .status-sync {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 14px;
+            font-weight: 600;
+        }
+
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid var(--border);
+            border-top: 2px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Step 2 - Deposit */
+        .deposit-section {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .user-pill {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--success-light);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            padding: 12px 16px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+        }
+
+        .user-pill .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-avatar {
+            width: 34px;
+            height: 34px;
+            background: var(--success);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 15px;
+        }
+
+        .user-text .name {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .user-text .id {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .connected-badge {
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--success);
+            text-transform: uppercase;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 8px;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .currency-symbol {
+            position: absolute;
+            left: 16px;
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--text-muted);
+        }
+
+        .amount-input {
+            width: 100%;
+            padding: 16px 16px 16px 36px;
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--text-main);
+            background: #FFFFFF;
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        .amount-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+        }
+
+        .quick-chips {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .chip {
+            background: #FFFFFF;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 8px;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-main);
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.15s ease;
+        }
+
+        .chip:hover, .chip.active {
+            background: var(--primary-light);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        /* MODAL POPUP */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.5);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background: #FFFFFF;
+            width: 100%;
+            max-width: 380px;
+            border-radius: 20px;
+            padding: 28px 24px;
+            text-align: center;
+            transform: scale(0.9);
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .modal-overlay.active .modal {
+            transform: scale(1);
+        }
+
+        .modal-icon {
+            width: 64px;
+            height: 64px;
+            background: var(--success-light);
+            color: var(--success);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            margin: 0 auto 16px;
+        }
+
+        .modal h2 {
+            font-size: 18px;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .modal p {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 24px;
+            line-height: 1.5;
+        }
+
+        .security-footer {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 24px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="top-badge">
+            <span class="dot"></span> MultiPay Capital
+        </div>
+
+        <div class="header">
+            <h1>MultiPay Capital Bot<br>Deposit Center</h1>
+            <p>Instant automated wallet balance reload via UPI & Fast Checkout.</p>
+        </div>
+
+        <!-- STEP 1: CONNECT ACCOUNT -->
+        <div id="step-connect">
+            <div class="connect-card">
+                <div class="connect-icon">🔗</div>
+                <h3>Connect MultiPay Account</h3>
+                <p>Link your Telegram Account once to automatically deposit directly into your bot wallet.</p>
+
+                <button class="btn btn-primary" id="btnConnect" onclick="handleConnectClick()">
+                    Click Here To Connect Your MultiPay Account ⚡
+                </button>
+            </div>
+
+            <!-- MANUAL REDIRECT FALLBACK BOX -->
+            <div class="fallback-box" id="fallbackBox">
+                <p>⚠️ Agar Telegram auto open na ho, to neeche button par click karein ya code start karein:</p>
+                <div class="code-display" id="displayCode">------</div>
+                <a href="#" id="tgDirectLink" class="btn btn-telegram" target="_blank">
+                    🚀 Open Telegram App (@MultiPay_Capital_Bot)
+                </a>
+            </div>
+
+            <div class="status-sync" id="syncStatus" style="display: none;">
+                <div class="spinner"></div>
+                <span id="syncText">Waiting for connection in Telegram...</span>
+            </div>
+        </div>
+
+        <!-- STEP 2: DEPOSIT AMOUNT -->
+        <div id="step-deposit" class="deposit-section">
+            <div class="user-pill">
+                <div class="user-info">
+                    <div class="user-avatar" id="avatarLetter">U</div>
+                    <div class="user-text">
+                        <div class="name" id="connectedUserName">User</div>
+                        <div class="id">ID: <span id="connectedUserId">---</span></div>
+                    </div>
+                </div>
+                <div class="connected-badge">● Linked</div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Enter Deposit Amount (INR)</label>
+                <div class="input-wrapper">
+                    <span class="currency-symbol">₹</span>
+                    <input type="number" id="depositAmount" class="amount-input" placeholder="500" value="500">
+                </div>
+
+                <div class="quick-chips">
+                    <div class="chip" onclick="setAmount(260)">₹260</div>
+                    <div class="chip active" onclick="setAmount(500)">₹500</div>
+                    <div class="chip" onclick="setAmount(1000)">₹1,000</div>
+                    <div class="chip" onclick="setAmount(2500)">₹2,500</div>
+                    <div class="chip" onclick="setAmount(5000)">₹5,000</div>
+                    <div class="chip" onclick="setAmount(10000)">₹10,000</div>
+                </div>
+            </div>
+
+            <button class="btn btn-primary" id="btnDeposit" onclick="handleDepositSubmit()">
+                Proceed To Deposit 🚀
+            </button>
+        </div>
+
+        <div class="security-footer">
+            🔒 256-Bit Encrypted • Verified by FamGateway
+        </div>
+    </div>
+
+    <!-- POPUP MODAL -->
+    <div class="modal-overlay" id="connectModal">
+        <div class="modal">
+            <div class="modal-icon">🎉</div>
+            <h2>Account Connected!</h2>
+            <p id="modalMsg">Hey <b>User</b> Your Account Is Connected To Deposit Center</p>
+            <button class="btn btn-primary" onclick="closeModalAndShowDeposit()">
+                Continue to Deposit ➔
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let sessionCode = null;
+        let pollTimer = null;
+        let connectedUser = null;
+
+        // Auto-detect Telegram WebApp environment
+        const tgApp = window.Telegram?.WebApp;
+        if (tgApp) {
+            try {
+                tgApp.ready();
+                tgApp.expand();
+            } catch (e) {}
+        }
+
+        function setAmount(val) {
+            document.getElementById('depositAmount').value = val;
+            document.querySelectorAll('.chip').forEach(c => {
+                c.classList.toggle('active', c.innerText === `₹${val.toLocaleString()}`);
+            });
+        }
+
+        async function handleConnectClick() {
+            const btn = document.getElementById('btnConnect');
+            btn.innerHTML = 'Connecting... ⏳';
+            btn.style.opacity = '0.7';
+
+            // Check if user is already inside Telegram WebApp with native user object
+            const tgUser = tgApp?.initDataUnsafe?.user;
+
+            try {
+                // 1. Generate 6-digit session code
+                const res = await fetch('/api/create-session', { method: 'POST' });
+                const data = await res.json();
+
+                if (data.status === 'success') {
+                    sessionCode = data.code;
+                    document.getElementById('displayCode').innerText = sessionCode;
+
+                    // If user is inside Telegram WebApp with user profile, direct connect instantly
+                    if (tgUser && tgUser.id) {
+                        const directRes = await fetch('/api/direct-connect', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                code: sessionCode,
+                                user_id: tgUser.id,
+                                first_name: tgUser.first_name || 'User',
+                                username: tgUser.username || ''
+                            })
+                        });
+                        const directData = await directRes.json();
+                        if (directData.status === 'success') {
+                            connectedUser = {
+                                user_id: tgUser.id,
+                                first_name: tgUser.first_name || 'User',
+                                username: tgUser.username || ''
+                            };
+                            showSuccessModal(connectedUser.first_name);
+                            return;
+                        }
+                    }
+
+                    // Otherwise, execute direct mobile app redirect
+                    const webLink = data.bot_connect_url; // https://t.me/MultiPay_Capital_Bot?start=123456
+                    const appLink = data.tg_deep_link;    // tg://resolve?domain=MultiPay_Capital_Bot&start=123456
+
+                    // Set fallback links
+                    const tgBtn = document.getElementById('tgDirectLink');
+                    tgBtn.href = appLink;
+
+                    document.getElementById('fallbackBox').style.display = 'block';
+                    document.getElementById('syncStatus').style.display = 'flex';
+
+                    // Multi-layer redirect to guarantee Telegram opens
+                    if (tgApp && tgApp.openTelegramLink) {
+                        tgApp.openTelegramLink(webLink);
+                    } else {
+                        // Try opening Telegram native app protocol first
+                        window.location.href = appLink;
+                        
+                        // Fallback popup open after 400ms if protocol was blocked
+                        setTimeout(() => {
+                            window.open(webLink, '_blank');
+                        }, 400);
+                    }
+
+                    // Start polling database for confirmation
+                    startSessionPolling();
+                }
+            } catch (err) {
+                alert('Connection error: ' + err.message);
+                btn.innerHTML = 'Click Here To Connect Your MultiPay Account ⚡';
+                btn.style.opacity = '1';
+            }
+        }
+
+        function startSessionPolling() {
+            if (pollTimer) clearInterval(pollTimer);
+
+            pollTimer = setInterval(async () => {
+                if (!sessionCode) return;
+                try {
+                    const res = await fetch(`/api/check-session?code=${sessionCode}`);
+                    const data = await res.json();
+
+                    if (data.status === 'success' && data.connected) {
+                        clearInterval(pollTimer);
+                        connectedUser = data;
+                        document.getElementById('fallbackBox').style.display = 'none';
+                        document.getElementById('syncStatus').style.display = 'none';
+                        showSuccessModal(data.first_name || 'User');
+                    }
+                } catch (e) {
+                    console.error('Polling check:', e);
+                }
+            }, 1500);
+        }
+
+        function showSuccessModal(userName) {
+            document.getElementById('modalMsg').innerHTML = `Hey <b>${userName}</b> Your Account Is Connected To Deposit Center`;
+            document.getElementById('connectModal').classList.add('active');
+        }
+
+        function closeModalAndShowDeposit() {
+            document.getElementById('connectModal').classList.remove('active');
+            document.getElementById('step-connect').style.display = 'none';
+            document.getElementById('step-deposit').style.display = 'block';
+
+            if (connectedUser) {
+                document.getElementById('connectedUserName').innerText = connectedUser.first_name || 'User';
+                document.getElementById('connectedUserId').innerText = connectedUser.user_id;
+                document.getElementById('avatarLetter').innerText = (connectedUser.first_name || 'U')[0].toUpperCase();
+            }
+        }
+
+        async function handleDepositSubmit() {
+            const amount = parseFloat(document.getElementById('depositAmount').value);
+            const btn = document.getElementById('btnDeposit');
+
+            if (!amount || amount < 1) {
+                alert('Please enter a valid deposit amount (Min ₹1)');
+                return;
+            }
+
+            btn.innerHTML = 'Generating Payment Link... ⏳';
+            btn.style.opacity = '0.7';
+
+            try {
+                const res = await fetch('/api/create-deposit', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        code: sessionCode,
+                        amount: amount
+                    })
+                });
+
+                const data = await res.json();
+
+                if (data.status === 'success' && data.checkout_url) {
+                    // Redirect to FamGateway Hosted Checkout
+                    if (tgApp && tgApp.openLink) {
+                        tgApp.openLink(data.checkout_url);
+                    } else {
+                        window.location.href = data.checkout_url;
+                    }
+                } else {
+                    alert('Gateway Error: ' + (data.message || 'Unable to generate checkout URL'));
+                    btn.innerHTML = 'Proceed To Deposit 🚀';
+                    btn.style.opacity = '1';
+                }
+            } catch (err) {
+                alert('Deposit request failed: ' + err.message);
+                btn.innerHTML = 'Proceed To Deposit 🚀';
+                btn.style.opacity = '1';
+            }
+        }
+    </script>
+</body>
+</html>
